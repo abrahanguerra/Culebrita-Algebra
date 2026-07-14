@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Culebrita Álgebra</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+            background: #2c0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 4px;
+        }
+        .game-wrapper {
+            background: #6b1a1a;
+            padding: 8px 10px 10px 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #a04040;
+            max-width: 1000px;
+            width: 100%;
+            height: 100%;
+            max-height: 98vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .game-panel {
+            background: #4d1212;
+            border-radius: 16px;
+            padding: 8px 10px;
+            box-shadow: inset 0 0 12px #2a0707;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* HEADER COMPACTO - SIEMPRE VISIBLE */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #3f0f0f;
+            padding: 4px 10px;
+            border-radius: 40px;
+            margin-bottom: 6px;
+            color: #f5d7b0;
+            font-weight: 600;
+            border: 1px solid #b45a5a;
+            gap: 4px;
+            flex-shrink: 0;
+            min-height: 36px;
+        }
+        .header-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .user-badge {
+            background: #5d1616;
+            padding: 1px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            border: 1px solid #c97a7a;
+            white-space: nowrap;
+        }
+        .score-box {
+            background: #2d0a0a;
+            padding: 1px 10px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #fadf9e;
+            white-space: nowrap;
+        }
+        .btn-fullscreen {
+            background: #7a2a2a;
+            border: none;
+            border-radius: 40px;
+            padding: 3px 12px;
+            color: #f5d7b0;
+            font-weight: bold;
+            font-size: 0.7rem;
+            border: 1px solid #b45a5a;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-fullscreen:hover {
+            background: #9a3a3a;
+        }
+
+        /* ÁREA PRINCIPAL - FLEXIBLE */
+        .canvas-area {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        .canvas-wrapper {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            min-height: 0;
+        }
+        .snake-canvas {
+            background: #2f5a1a;
+            border-radius: 20px;
+            box-shadow: 0 0 0 3px #883333, inset 0 0 0 3px #1f3a0f;
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+            aspect-ratio: 1/1;
+            image-rendering: crisp-edges;
+            max-height: 70vh;
+        }
+
+        .question-panel {
+            background: #3b0e0e;
+            border-radius: 20px;
+            padding: 8px 12px;
+            flex: 1;
+            min-width: 180px;
+            max-width: 320px;
+            border: 2px solid #aa4a4a;
+            box-shadow: inset 0 0 10px #1f0505;
+            color: #f7e3cc;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .question-panel h3 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 2px dashed #b76363;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            color: #fad6a5;
+            flex-shrink: 0;
+        }
+        #preguntaNumero {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            margin-bottom: 3px;
+            flex-shrink: 0;
+        }
+        .q-text {
+            background: #281010;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            border-left: 4px solid #cc7a7a;
+            word-break: break-word;
+            flex-shrink: 0;
+            min-height: 40px;
+            overflow-y: auto;
+        }
+        .q-text sup {
+            font-size: 0.7em;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 8px;
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .opt-btn {
+            background: #542020;
+            border: none;
+            border-radius: 40px;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #fcf0e0;
+            text-align: left;
+            transition: all 0.1s;
+            border: 1px solid #a15656;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #301010;
+            flex-shrink: 0;
+        }
+        .opt-btn:hover {
+            background: #7a2f2f;
+            border-color: #e6a0a0;
+        }
+        .opt-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #301010;
+        }
+        .opt-btn sup {
+            font-size: 0.7em;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+            flex-wrap: wrap;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .btn-reset {
+            background: #9e3a3a;
+            border: none;
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-weight: bold;
+            color: #f7e1c6;
+            border-bottom: 3px solid #551a1a;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.7rem;
+        }
+        .btn-reset:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+        .feedback {
+            font-size: 0.7rem;
+            background: #281010;
+            padding: 3px 10px;
+            border-radius: 40px;
+            color: #f7dba7;
+        }
+        .footer-note {
+            margin-top: 4px;
+            text-align: center;
+            color: #eac2a1;
+            background: #3d0e0e;
+            padding: 3px 10px;
+            border-radius: 40px;
+            font-size: 0.6rem;
+            border: 1px solid #b16363;
+            flex-shrink: 0;
+        }
+
+        /* MODALES */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 4, 4, 0.88);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .modal-card {
+            background: #4f1313;
+            border-radius: 40px;
+            padding: 1.5rem 2rem;
+            max-width: 400px;
+            width: 90%;
+            color: #f5dac0;
+            border: 4px solid #b55858;
+            box-shadow: 0 30px 40px #1a0303;
+        }
+        .modal-card h2 {
+            color: #fbdbaa;
+            border-bottom: 2px solid #b16a6a;
+            padding-bottom: 0.4rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+        .modal-card label {
+            display: block;
+            margin: 8px 0 3px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .modal-card input,
+        .modal-card select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: none;
+            background: #2b0b0b;
+            color: #f5dec6;
+            font-size: 0.9rem;
+            border: 1px solid #a55353;
+        }
+        .modal-card button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 10px;
+            background: #aa4646;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #fce6ce;
+            border-bottom: 5px solid #642222;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .modal-card button:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+        .result-modal .modal-card {
+            background: #411010;
+            border-color: #cb7a3a;
+        }
+        .result-modal .modal-card h2 {
+            color: #fad58c;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* MODO PANTALLA COMPLETA */
+        .game-wrapper.fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            max-height: 100vh;
+            max-width: 100vw;
+            border-radius: 0;
+            margin: 0;
+            padding: 10px;
+            z-index: 9999;
+            background: #2c0a0a;
+        }
+        .game-wrapper.fullscreen-mode .snake-canvas {
+            max-width: 80vh;
+            max-height: 80vh;
+        }
+
+        @media (max-width: 700px) {
+            .question-panel {
+                max-width: 100%;
+                min-width: 140px;
+            }
+            .snake-canvas {
+                max-width: 300px;
+            }
+            .header {
+                padding: 3px 8px;
+                min-height: 30px;
+            }
+            .user-badge {
+                font-size: 0.6rem;
+                padding: 1px 6px;
+            }
+            .score-box {
+                font-size: 0.65rem;
+                padding: 1px 6px;
+            }
+            .btn-fullscreen {
+                font-size: 0.6rem;
+                padding: 2px 8px;
+            }
+            .modal-card {
+                padding: 1.2rem 1.5rem;
+            }
+            .modal-card h2 {
+                font-size: 1.1rem;
+            }
+        }
+        @media (max-width: 500px) {
+            .snake-canvas {
+                max-width: 220px;
+            }
+            .q-text {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+                min-height: 30px;
+            }
+            .opt-btn {
+                font-size: 0.65rem;
+                padding: 4px 8px;
+            }
+            .feedback {
+                font-size: 0.6rem;
+                padding: 2px 8px;
+            }
+            .btn-reset {
+                font-size: 0.6rem;
+                padding: 3px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- MODAL INICIO -->
+    <div id="modalInicio" class="modal-overlay">
+        <div class="modal-card">
+            <h2>🐍 Culebrita Álgebra</h2>
+            <label>Nombre y apellido</label>
+            <input type="text" id="nombreEstudiante" placeholder="ej. María Pérez" value="Abrahan Guerra">
+            <label>Selecciona tu grado y grupo</label>
+            <select id="gradoEstudiante">
+                <option value="8-1">8-1</option>
+                <option value="8-2" selected>8-2</option>
+            </select>
+            <button id="btnIniciarJuego">▶ Comenzar</button>
+            <div style="margin-top: 10px; font-size: 0.7rem; text-align: center; color: #dba37a;">🍎 15 manzanas · 15 preguntas · sin muros</div>
+        </div>
+    </div>
+
+    <!-- MODAL RESULTADO -->
+    <div id="modalResultado" class="modal-overlay result-modal hidden">
+        <div class="modal-card">
+            <h2>📊 Resultado</h2>
+            <div id="resultadoContenido" style="font-size: 1rem; line-height: 1.6;">
+                <!-- inyectado -->
+            </div>
+            <button id="btnReiniciarDesdeResultado">🔄 Reiniciar juego</button>
+            <div style="margin-top: 12px; font-size: 0.65rem; background: #2d0b0b; padding: 6px; border-radius: 40px; border: 1px solid #a15353;">
+                📸 No olvides captura de pantalla en la carpeta del drive 📁 ruta indicada
+            </div>
+        </div>
+    </div>
+
+    <!-- JUEGO -->
+    <div class="game-wrapper" id="gameWrapper">
+        <div class="game-panel">
+            <!-- HEADER SIEMPRE VISIBLE -->
+            <div class="header">
+                <div class="header-left">
+                    <span class="user-badge" id="nombreDisplay">👤 Abrahan Guerra</span>
+                    <span class="score-box" id="puntajeDisplay">🍎 0 / 15</span>
+                </div>
+                <button class="btn-fullscreen" id="btnFullscreen">⛶ Pantalla completa</button>
+            </div>
+
+            <!-- ÁREA PRINCIPAL -->
+            <div class="canvas-area">
+                <div class="canvas-wrapper">
+                    <canvas id="snakeCanvas" class="snake-canvas" width="540" height="540"></canvas>
+                </div>
+                <div class="question-panel" id="questionPanel">
+                    <h3>📐 Ejercicio</h3>
+                    <div id="preguntaNumero">Pregunta 1 de 15</div>
+                    <div class="q-text" id="preguntaTexto">🐍 Come una manzana</div>
+                    <div id="opcionesContainer" class="options"></div>
+                    <div class="action-bar">
+                        <span class="feedback" id="feedbackMsg">🍎 Busca manzanas</span>
+                        <button class="btn-reset" id="btnReiniciar">↺ Reiniciar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-note">
+                ⚡ Come 15 manzanas · cada una = pregunta · 0.3 c/u · máximo 5.0
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================================
+            // GENERADOR DINÁMICO DE PREGUNTAS
+            // ============================================================
+            function formatearExpresion(expresion) {
+                return expresion.replace(/\^(\d+)/g, '<sup>$1</sup>');
+            }
+
+            function generarPreguntasAleatorias() {
+                const preguntas = [];
+                const exprTipos = ['nombre', 'grado', 'variable', 'terminos', 'nombre'];
+                const variables = ['x', 'y', 'a', 'b', 'm', 'n', 'p', 'q'];
+                const coeficientes = [2, 3, 4, 5, 6, 7, 8, 9];
+
+                exprTipos.forEach((tipo) => {
+                    let expresion, pregunta, opciones, correcta;
+                    const v = variables[Math.floor(Math.random() * variables.length)];
+                    const c = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const c2 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const c3 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+
+                    switch (tipo) {
+                        case 'nombre': {
+                            const terminos = Math.floor(Math.random() * 3) + 1;
+                            let expr = '';
+                            for (let i = 0; i < terminos; i++) {
+                                const coef = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                                const exp = Math.floor(Math.random() * 4) + 1;
+                                const var2 = variables[Math.floor(Math.random() * variables.length)];
+                                if (i > 0) expr += ' + ';
+                                if (coef > 1) expr += coef;
+                                expr += var2;
+                                if (exp > 1) expr += '^' + exp;
+                            }
+                            expresion = expr;
+                            pregunta = '¿Nombre de la expresión?';
+                            const nombres = ['Monomio', 'Binomio', 'Trinomio', 'Polinomio'];
+                            const correctaIdx = terminos - 1;
+                            opciones = [...nombres];
+                            correcta = correctaIdx;
+                            break;
+                        }
+                        case 'grado': {
+                            const expGrado = Math.floor(Math.random() * 4) + 1;
+                            const varG = variables[Math.floor(Math.random() * variables.length)];
+                            expresion = c + varG + '^' + expGrado + ' + ' + c2 + varG + ' - ' + c3;
+                            pregunta = '¿Grado de la expresión?';
+                            const grados = [expGrado - 1, expGrado, expGrado + 1, expGrado + 2];
+                            const mezcla = shuffleArray([...grados]);
+                            opciones = mezcla.map(String);
+                            correcta = opciones.indexOf(String(expGrado));
+                            break;
+                        }
+                        case 'variable': {
+                            const vars = [v, variables[(variables.indexOf(v) + 1) % variables.length],
+                                variables[(variables.indexOf(v) + 2) % variables.length]
+                            ];
+                            const varP = vars[Math.floor(Math.random() * vars.length)];
+                            expresion = c + varP + '^2 + ' + c2 + varP + ' - ' + c3;
+                            pregunta = '¿Variable principal?';
+                            const opcionesVar = shuffleArray([varP, variables[(variables.indexOf(varP) + 1) % variables.length],
+                                variables[(variables.indexOf(varP) + 2) % variables.length],
+                                variables[(variables.indexOf(varP) + 3) % variables.length]
+                            ]);
+                            opciones = opcionesVar;
+                            correcta = opciones.indexOf(varP);
+                            break;
+                        }
+                        case 'terminos': {
+                            const numTerm = Math.floor(Math.random() * 3) + 2;
+                            let expr = '';
+                            for (let i = 0; i < numTerm; i++) {
+                                const coef = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                                const varT = variables[Math.floor(Math.random() * variables.length)];
+                                const expT = Math.floor(Math.random() * 3) + 1;
+                                if (i > 0) expr += ' + ';
+                                if (coef > 1) expr += coef;
+                                expr += varT;
+                                if (expT > 1) expr += '^' + expT;
+                            }
+                            expresion = expr;
+                            pregunta = '¿Número de términos?';
+                            const opcionesTerm = shuffleArray([numTerm - 1, numTerm, numTerm + 1, numTerm + 2]);
+                            opciones = opcionesTerm.map(String);
+                            correcta = opciones.indexOf(String(numTerm));
+                            break;
+                        }
+                    }
+                    preguntas.push({ expresion, pregunta, opciones, correcta });
+                });
+
+                // SUMAS Y RESTAS
+                for (let i = 0; i < 5; i++) {
+                    const v = variables[Math.floor(Math.random() * variables.length)];
+                    const c1 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const c2 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const c3 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const c4 = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                    const expA = Math.floor(Math.random() * 3) + 1;
+                    const expB = Math.floor(Math.random() * 2) + 1;
+                    const esSuma = Math.random() > 0.5;
+                    const signo = esSuma ? '+' : '-';
+
+                    let expr =
+                        `(${c1}${v}${expA > 1 ? '^'+expA : ''} + ${c2}${v}${expB > 1 ? '^'+expB : ''}) ${signo} (${c3}${v}${expA > 1 ? '^'+expA : ''} + ${c4}${v}${expB > 1 ? '^'+expB : ''})`;
+                    let resultado;
+                    if (esSuma) {
+                        resultado =
+                            `${c1+c3}${v}${expA > 1 ? '^'+expA : ''} + ${c2+c4}${v}${expB > 1 ? '^'+expB : ''}`;
+                    } else {
+                        resultado =
+                            `${c1-c3}${v}${expA > 1 ? '^'+expA : ''} + ${c2-c4}${v}${expB > 1 ? '^'+expB : ''}`;
+                    }
+
+                    const opcionesRes = shuffleArray([
+                        resultado,
+                        `${c1+c3+1}${v}${expA > 1 ? '^'+expA : ''} + ${c2+c4}${v}${expB > 1 ? '^'+expB : ''}`,
+                        `${c1+c3}${v}${expA > 1 ? '^'+expA : ''} + ${c2+c4+1}${v}${expB > 1 ? '^'+expB : ''}`,
+                        `${c1+c3-1}${v}${expA > 1 ? '^'+expA : ''} + ${c2+c4}${v}${expB > 1 ? '^'+expB : ''}`
+                    ]);
+
+                    preguntas.push({
+                        expresion: expr,
+                        pregunta: 'Resultado de la operación:',
+                        opciones: opcionesRes,
+                        correcta: opcionesRes.indexOf(resultado)
+                    });
+                }
+
+                // MULTIPLICACIÓN
+                const multTipos = ['monomio×monomio', 'monomio×binomio', 'monomio×trinomio', 'binomio×binomio',
+                    'binomio×trinomio'
+                ];
+                multTipos.forEach((tipo) => {
+                    let expr, pregunta, opciones, correcta;
+                    const v = variables[Math.floor(Math.random() * variables.length)];
+
+                    switch (tipo) {
+                        case 'monomio×monomio': {
+                            const cA = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cB = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const expA = Math.floor(Math.random() * 3) + 1;
+                            const expB = Math.floor(Math.random() * 3) + 1;
+                            expr = `${cA}${v}${expA > 1 ? '^'+expA : ''} · ${cB}${v}${expB > 1 ? '^'+expB : ''}`;
+                            const resultado = `${cA*cB}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''}`;
+                            const opts = shuffleArray([
+                                resultado,
+                                `${cA*cB+1}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''}`,
+                                `${cA*cB}${v}${(expA+expB+1) > 1 ? '^'+(expA+expB+1) : ''}`,
+                                `${cA*cB-1}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''}`
+                            ]);
+                            opciones = opts;
+                            correcta = opts.indexOf(resultado);
+                            break;
+                        }
+                        case 'monomio×binomio': {
+                            const cA = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cB = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cC = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const expA = Math.floor(Math.random() * 2) + 1;
+                            const expB = Math.floor(Math.random() * 2) + 1;
+                            expr =
+                                `${cA}${v}${expA > 1 ? '^'+expA : ''} · (${cB}${v}${expB > 1 ? '^'+expB : ''} + ${cC})`;
+                            const resultado =
+                                `${cA*cB}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''} + ${cA*cC}${v}${expA > 1 ? '^'+expA : ''}`;
+                            const opts = shuffleArray([
+                                resultado,
+                                `${cA*cB+1}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''} + ${cA*cC}${v}${expA > 1 ? '^'+expA : ''}`,
+                                `${cA*cB}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''} + ${cA*cC+1}${v}${expA > 1 ? '^'+expA : ''}`,
+                                `${cA*cB}${v}${(expA+expB) > 1 ? '^'+(expA+expB) : ''} + ${cA*cC-1}${v}${expA > 1 ? '^'+expA : ''}`
+                            ]);
+                            opciones = opts;
+                            correcta = opts.indexOf(resultado);
+                            break;
+                        }
+                        case 'monomio×trinomio': {
+                            const cA = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cB = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cC = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cD = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const expA = Math.floor(Math.random() * 2) + 1;
+                            expr =
+                                `${cA}${v}${expA > 1 ? '^'+expA : ''} · (${cB}${v}^2 + ${cC}${v} + ${cD})`;
+                            const resultado =
+                                `${cA*cB}${v}${(expA+2) > 1 ? '^'+(expA+2) : ''} + ${cA*cC}${v}${(expA+1) > 1 ? '^'+(expA+1) : ''} + ${cA*cD}${v}${expA > 1 ? '^'+expA : ''}`;
+                            const opts = shuffleArray([
+                                resultado,
+                                `${cA*cB+1}${v}${(expA+2) > 1 ? '^'+(expA+2) : ''} + ${cA*cC}${v}${(expA+1) > 1 ? '^'+(expA+1) : ''} + ${cA*cD}${v}${expA > 1 ? '^'+expA : ''}`,
+                                `${cA*cB}${v}${(expA+2) > 1 ? '^'+(expA+2) : ''} + ${cA*cC+1}${v}${(expA+1) > 1 ? '^'+(expA+1) : ''} + ${cA*cD}${v}${expA > 1 ? '^'+expA : ''}`,
+                                `${cA*cB}${v}${(expA+2) > 1 ? '^'+(expA+2) : ''} + ${cA*cC}${v}${(expA+1) > 1 ? '^'+(expA+1) : ''} + ${cA*cD+1}${v}${expA > 1 ? '^'+expA : ''}`
+                            ]);
+                            opciones = opts;
+                            correcta = opts.indexOf(resultado);
+                            break;
+                        }
+                        case 'binomio×binomio': {
+                            const cA = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cB = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cC = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cD = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            expr = `(${cA}${v} + ${cB})(${cC}${v} + ${cD})`;
+                            const resultado = `${cA*cC}${v}^2 + ${cA*cD + cB*cC}${v} + ${cB*cD}`;
+                            const opts = shuffleArray([
+                                resultado,
+                                `${cA*cC+1}${v}^2 + ${cA*cD + cB*cC}${v} + ${cB*cD}`,
+                                `${cA*cC}${v}^2 + ${cA*cD + cB*cC + 1}${v} + ${cB*cD}`,
+                                `${cA*cC}${v}^2 + ${cA*cD + cB*cC}${v} + ${cB*cD + 1}`
+                            ]);
+                            opciones = opts;
+                            correcta = opts.indexOf(resultado);
+                            break;
+                        }
+                        case 'binomio×trinomio': {
+                            const cA = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cB = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cC = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cD = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            const cE = coeficientes[Math.floor(Math.random() * coeficientes.length)];
+                            expr = `(${cA}${v} + ${cB})(${cC}${v}^2 + ${cD}${v} + ${cE})`;
+                            const resultado =
+                                `${cA*cC}${v}^3 + ${cA*cD + cB*cC}${v}^2 + ${cA*cE + cB*cD}${v} + ${cB*cE}`;
+                            const opts = shuffleArray([
+                                resultado,
+                                `${cA*cC+1}${v}^3 + ${cA*cD + cB*cC}${v}^2 + ${cA*cE + cB*cD}${v} + ${cB*cE}`,
+                                `${cA*cC}${v}^3 + ${cA*cD + cB*cC + 1}${v}^2 + ${cA*cE + cB*cD}${v} + ${cB*cE}`,
+                                `${cA*cC}${v}^3 + ${cA*cD + cB*cC}${v}^2 + ${cA*cE + cB*cD + 1}${v} + ${cB*cE}`
+                            ]);
+                            opciones = opts;
+                            correcta = opts.indexOf(resultado);
+                            break;
+                        }
+                    }
+                    preguntas.push({ expresion: expr, pregunta: 'Multiplicación:', opciones, correcta });
+                });
+
+                return preguntas;
+            }
+
+            function shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            // ============================================================
+            // ESTADO DEL JUEGO
+            // ============================================================
+            let estado = {
+                nombre: 'Abrahan Guerra',
+                grado: '8-2',
+                manzanasComidas: 0,
+                puntaje: 0,
+                preguntasHechas: 0,
+                preguntaActual: null,
+                respondido: false,
+                indicePregunta: 0,
+                preguntasOrden: [],
+                bancoPreguntas: []
+            };
+
+            // DOM
+            const gameWrapper = document.getElementById('gameWrapper');
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            const nombreDisplay = document.getElementById('nombreDisplay');
+            const puntajeDisplay = document.getElementById('puntajeDisplay');
+            const preguntaNumero = document.getElementById('preguntaNumero');
+            const preguntaTexto = document.getElementById('preguntaTexto');
+            const opcionesContainer = document.getElementById('opcionesContainer');
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            const btnFullscreen = document.getElementById('btnFullscreen');
+
+            // variables snake 30x30
+            const TAM = 18;
+            const GRID = 30;
+            let snake = [{ x: 15, y: 15 }];
+            let direccion = { dx: 1, dy: 0 };
+            let siguienteDireccion = { dx: 1, dy: 0 };
+            let manzanas = [];
+            let juegoActivo = false;
+            let intervalo = null;
+            let esperandoPregunta = false;
+            const VELOCIDAD = 280;
+
+            // ============================================================
+            // PANTALLA COMPLETA - SOLUCIÓN PARA IFRAMES
+            // ============================================================
+            let isFullscreen = false;
+
+            function toggleFullscreen() {
+                if (!isFullscreen) {
+                    // Entrar en modo pantalla completa
+                    gameWrapper.classList.add('fullscreen-mode');
+                    btnFullscreen.textContent = '⛶ Salir';
+                    isFullscreen = true;
+                    // Intentar fullscreen nativo también
+                    try {
+                        if (gameWrapper.requestFullscreen) {
+                            gameWrapper.requestFullscreen();
+                        } else if (gameWrapper.webkitRequestFullscreen) {
+                            gameWrapper.webkitRequestFullscreen();
+                        } else if (gameWrapper.msRequestFullscreen) {
+                            gameWrapper.msRequestFullscreen();
+                        }
+                    } catch (e) {
+                        // Fallback silencioso
+                    }
+                } else {
+                    // Salir de pantalla completa
+                    gameWrapper.classList.remove('fullscreen-mode');
+                    btnFullscreen.textContent = '⛶ Pantalla completa';
+                    isFullscreen = false;
+                    try {
+                        if (document.exitFullscreen) {
+                            document.exitFullscreen();
+                        } else if (document.webkitExitFullscreen) {
+                            document.webkitExitFullscreen();
+                        } else if (document.msExitFullscreen) {
+                            document.msExitFullscreen();
+                        }
+                    } catch (e) {
+                        // Fallback silencioso
+                    }
+                }
+                // Redibujar para ajustar tamaño
+                setTimeout(dibujar, 100);
+            }
+
+            // Escuchar cambios en fullscreen nativo
+            document.addEventListener('fullscreenchange', function() {
+                if (!document.fullscreenElement) {
+                    gameWrapper.classList.remove('fullscreen-mode');
+                    btnFullscreen.textContent = '⛶ Pantalla completa';
+                    isFullscreen = false;
+                    setTimeout(dibujar, 100);
+                }
+            });
+            document.addEventListener('webkitfullscreenchange', function() {
+                if (!document.webkitFullscreenElement) {
+                    gameWrapper.classList.remove('fullscreen-mode');
+                    btnFullscreen.textContent = '⛶ Pantalla completa';
+                    isFullscreen = false;
+                    setTimeout(dibujar, 100);
+                }
+            });
+            document.addEventListener('msfullscreenchange', function() {
+                if (!document.msFullscreenElement) {
+                    gameWrapper.classList.remove('fullscreen-mode');
+                    btnFullscreen.textContent = '⛶ Pantalla completa';
+                    isFullscreen = false;
+                    setTimeout(dibujar, 100);
+                }
+            });
+
+            // ============================================================
+            // FUNCIONES DEL JUEGO
+            // ============================================================
+            function reiniciarEstadoPreguntas() {
+                estado.bancoPreguntas = generarPreguntasAleatorias();
+                const indices = Array.from({ length: estado.bancoPreguntas.length }, (_, i) => i);
+                estado.preguntasOrden = shuffleArray([...indices]);
+                estado.indicePregunta = 0;
+                estado.preguntasHechas = 0;
+                estado.respondido = false;
+            }
+
+            function generarManzanas(cantidad = 15) {
+                const nuevas = [];
+                const ocupado = new Set(snake.map(p => `${p.x},${p.y}`));
+                for (let i = 0; i < cantidad; i++) {
+                    let pos;
+                    let intentos = 0;
+                    do {
+                        pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+                        intentos++;
+                    } while ((ocupado.has(`${pos.x},${pos.y}`) || nuevas.some(m => m.x === pos.x && m.y === pos.y)) &&
+                        intentos < 200);
+                    nuevas.push(pos);
+                }
+                return nuevas;
+            }
+
+            function iniciarJuego() {
+                if (intervalo) clearInterval(intervalo);
+                snake = [{ x: 15, y: 15 }];
+                direccion = { dx: 1, dy: 0 };
+                siguienteDireccion = { dx: 1, dy: 0 };
+                estado.manzanasComidas = 0;
+                estado.puntaje = 0;
+                estado.preguntasHechas = 0;
+                estado.respondido = false;
+                esperandoPregunta = false;
+
+                manzanas = generarManzanas(15);
+                reiniciarEstadoPreguntas();
+
+                actualizarPuntaje();
+                juegoActivo = true;
+                dibujar();
+                if (intervalo) clearInterval(intervalo);
+                intervalo = setInterval(moverSnake, VELOCIDAD);
+                preguntaNumero.textContent = `Pregunta 1 de 15`;
+                preguntaTexto.innerHTML = '🐍 Come una manzana para ver la pregunta';
+                opcionesContainer.innerHTML = '';
+                feedbackMsg.textContent = '🍎 Busca las manzanas';
+            }
+
+            function mostrarPreguntaActual() {
+                if (estado.preguntasHechas >= 15) {
+                    finalizarJuego();
+                    return;
+                }
+                const idx = estado.preguntasOrden[estado.preguntasHechas];
+                const p = estado.bancoPreguntas[idx];
+                estado.preguntaActual = p;
+                preguntaNumero.textContent = `Pregunta ${estado.preguntasHechas+1} de 15`;
+                preguntaTexto.innerHTML = formatearExpresion(p.expresion) + '  ' + p.pregunta;
+
+                opcionesContainer.innerHTML = '';
+                p.opciones.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn';
+                    btn.innerHTML = String.fromCharCode(65 + i) + '. ' + formatearExpresion(opt);
+                    btn.dataset.index = i;
+                    btn.addEventListener('click', (e) => {
+                        if (estado.respondido || esperandoPregunta === false) return;
+                        const seleccion = parseInt(e.target.dataset.index);
+                        procesarRespuesta(seleccion);
+                    });
+                    opcionesContainer.appendChild(btn);
+                });
+                estado.respondido = false;
+                feedbackMsg.textContent = '🤔 Elige una opción';
+            }
+
+            function procesarRespuesta(seleccion) {
+                if (estado.respondido) return;
+                const p = estado.preguntaActual;
+                const correcta = (seleccion === p.correcta);
+                estado.respondido = true;
+                if (correcta) {
+                    estado.puntaje++;
+                    feedbackMsg.textContent = '✅ ¡Correcto! +0.3';
+                } else {
+                    feedbackMsg.textContent = '❌ Incorrecto';
+                }
+                estado.preguntasHechas++;
+                actualizarPuntaje();
+                esperandoPregunta = false;
+
+                if (estado.preguntasHechas >= 15) {
+                    finalizarJuego();
+                } else {
+                    preguntaNumero.textContent = `Pregunta ${estado.preguntasHechas+1} de 15`;
+                    preguntaTexto.innerHTML = '🐍 Sigue comiendo manzanas...';
+                    opcionesContainer.innerHTML = '';
+                    feedbackMsg.textContent = '🍎 Busca la siguiente manzana';
+                }
+            }
+
+            function actualizarPuntaje() {
+                puntajeDisplay.textContent = `🍎 ${estado.puntaje} / 15`;
+            }
+
+            function moverSnake() {
+                if (!juegoActivo || esperandoPregunta) return;
+                direccion = {...siguienteDireccion };
+                let cabeza = { x: snake[0].x + direccion.dx, y: snake[0].y + direccion.dy };
+
+                if (cabeza.x < 0) cabeza.x = GRID - 1;
+                else if (cabeza.x >= GRID) cabeza.x = 0;
+                if (cabeza.y < 0) cabeza.y = GRID - 1;
+                else if (cabeza.y >= GRID) cabeza.y = 0;
+
+                if (snake.some(seg => seg.x === cabeza.x && seg.y === cabeza.y)) {
+                    finalizarJuego();
+                    return;
+                }
+
+                snake.unshift(cabeza);
+                const idxManzana = manzanas.findIndex(m => m.x === cabeza.x && m.y === cabeza.y);
+
+                if (idxManzana !== -1) {
+                    manzanas.splice(idxManzana, 1);
+                    estado.manzanasComidas++;
+
+                    esperandoPregunta = true;
+                    if (estado.preguntasHechas < 15) {
+                        mostrarPreguntaActual();
+                    } else {
+                        finalizarJuego();
+                    }
+                } else {
+                    snake.pop();
+                }
+
+                dibujar();
+
+                if (manzanas.length === 0 && estado.preguntasHechas < 15) {
+                    finalizarJuego();
+                }
+            }
+
+            function dibujar() {
+                ctx.clearRect(0, 0, 540, 540);
+                ctx.fillStyle = '#3a7a2a';
+                ctx.fillRect(0, 0, 540, 540);
+                ctx.strokeStyle = '#4a8a32';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i <= GRID; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(i * TAM, 0);
+                    ctx.lineTo(i * TAM, 540);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, i * TAM);
+                    ctx.lineTo(540, i * TAM);
+                    ctx.stroke();
+                }
+
+                manzanas.forEach(m => {
+                    const cx = m.x * TAM + TAM / 2;
+                    const cy = m.y * TAM + TAM / 2;
+                    ctx.shadowColor = '#b8d88a';
+                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = '#d63a2a';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, TAM / 2 - 1.5, TAM / 2 - 0.5, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#f56a4a';
+                    ctx.beginPath();
+                    ctx.ellipse(cx - 2, cy - 3, 2.5, 3.5, 0.2, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#3a7a2a';
+                    ctx.shadowBlur = 4;
+                    ctx.beginPath();
+                    ctx.ellipse(cx + 2, cy - TAM / 2 - 1, 1.5, 3, 0.4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+
+                snake.forEach((seg, idx) => {
+                    const x = seg.x * TAM;
+                    const y = seg.y * TAM;
+                    const radio = TAM / 2 - 1.5;
+                    let colorBase, colorSombra;
+                    if (idx === 0) {
+                        colorBase = '#7ab84a';
+                        colorSombra = '#5a9a32';
+                    } else {
+                        const tono = 0.7 - (idx / snake.length) * 0.2;
+                        colorBase =
+                            `rgb(${Math.floor(60 + 80*tono)}, ${Math.floor(150 + 40*tono)}, ${Math.floor(40 + 30*tono)})`;
+                        colorSombra =
+                            `rgb(${Math.floor(40 + 60*tono)}, ${Math.floor(110 + 30*tono)}, ${Math.floor(20 + 20*tono)})`;
+                    }
+                    ctx.shadowColor = '#b8d88a';
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(x + TAM / 2, y + TAM / 2, radio, 0, 2 * Math.PI);
+                    ctx.fillStyle = colorBase;
+                    ctx.fill();
+                    ctx.shadowBlur = 3;
+                    ctx.beginPath();
+                    ctx.arc(x + TAM / 2 - 1.5, y + TAM / 2 - 1.5, radio - 2, 0, 2 * Math.PI);
+                    ctx.fillStyle = colorSombra;
+                    ctx.fill();
+                    if (idx === 0) {
+                        ctx.shadowBlur = 4;
+                        ctx.fillStyle = '#f0f7da';
+                        ctx.beginPath();
+                        ctx.arc(x + 5, y + 5, 2.5, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(x + TAM - 5, y + 5, 2.5, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.fillStyle = '#1a2a0a';
+                        ctx.beginPath();
+                        ctx.arc(x + 4.5, y + 4.5, 1.2, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(x + TAM - 5.5, y + 4.5, 1.2, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.strokeStyle = '#d63a2a';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(x + TAM - 2, y + TAM / 2 - 3);
+                        ctx.lineTo(x + TAM + 5, y + TAM / 2 - 6);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(x + TAM - 2, y + TAM / 2 + 3);
+                        ctx.lineTo(x + TAM + 5, y + TAM / 2 + 6);
+                        ctx.stroke();
+                    }
+                });
+                ctx.shadowBlur = 0;
+            }
+
+            function finalizarJuego() {
+                if (intervalo) clearInterval(intervalo);
+                juegoActivo = false;
+                esperandoPregunta = false;
+                const nota = (estado.puntaje * 0.3).toFixed(1);
+                const nombre = estado.nombre || 'Estudiante';
+                const grado = estado.grado || '8-1';
+                document.getElementById('resultadoContenido').innerHTML = `
+                        <p><strong>${nombre}</strong> · Grado ${grado}</p>
+                        <p>🍎 Manzanas comidas: ${estado.manzanasComidas} / 15</p>
+                        <p>✅ Respuestas correctas: ${estado.puntaje} / 15</p>
+                        <p style="font-size:2rem; font-weight:bold; color:#fad58c;">${nota} / 5.0</p>
+                        <p style="font-size:0.7rem; border-top:1px solid #885555; padding-top:8px;">📸 Captura de pantalla → carpeta drive</p>
+                    `;
+                document.getElementById('modalResultado').classList.remove('hidden');
+            }
+
+            // Eventos
+            document.addEventListener('keydown', (e) => {
+                if (!juegoActivo || esperandoPregunta) return;
+                const key = e.key;
+                e.preventDefault();
+                if (key === 'ArrowUp' && direccion.dy !== 1) siguienteDireccion = { dx: 0, dy: -1 };
+                else if (key === 'ArrowDown' && direccion.dy !== -1) siguienteDireccion = { dx: 0, dy: 1 };
+                else if (key === 'ArrowLeft' && direccion.dx !== 1) siguienteDireccion = { dx: -1, dy: 0 };
+                else if (key === 'ArrowRight' && direccion.dx !== -1) siguienteDireccion = { dx: 1, dy: 0 };
+            });
+
+            // Botón pantalla completa - usa nuestra función mejorada
+            btnFullscreen.addEventListener('click', toggleFullscreen);
+
+            document.getElementById('btnIniciarJuego').addEventListener('click', () => {
+                const nombre = document.getElementById('nombreEstudiante').value.trim() || 'Anónimo';
+                const grado = document.getElementById('gradoEstudiante').value;
+                estado.nombre = nombre;
+                estado.grado = grado;
+                nombreDisplay.textContent = `👤 ${nombre} · ${grado}`;
+                document.getElementById('modalInicio').classList.add('hidden');
+                iniciarJuego();
+            });
+
+            document.getElementById('btnReiniciar').addEventListener('click', () => {
+                if (intervalo) clearInterval(intervalo);
+                document.getElementById('modalResultado').classList.add('hidden');
+                iniciarJuego();
+            });
+            document.getElementById('btnReiniciarDesdeResultado').addEventListener('click', () => {
+                document.getElementById('modalResultado').classList.add('hidden');
+                iniciarJuego();
+            });
+
+            window.addEventListener('load', () => {
+                document.getElementById('nombreEstudiante').value = 'Abrahan Guerra';
+            });
+        })();
+    </script>
+</body>
+</html>
